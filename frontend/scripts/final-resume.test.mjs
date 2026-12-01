@@ -2,8 +2,16 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {reviewedResume} from '../src/resume/finalResume.ts'
 import {normalizeResumeForm} from '../src/resume/formModel.ts'
-import {buildPlainResume,resumeBlocks} from '../src/resume/generate.ts'
+import {buildPlainResume,resumeBlocks,formatDateRange} from '../src/resume/generate.ts'
 import {buildLatex} from '../src/resume/latex.ts'
+
+test('missing dates never invent an ongoing experience',()=>{
+  assert.equal(formatDateRange('', ''), '')
+  assert.equal(formatDateRange('2025-01', ''), '2025-01')
+  assert.equal(formatDateRange('', '2025-06'), '2025-06')
+  assert.equal(formatDateRange('2025-01', '至今'), '2025-01 – 至今')
+  assert.equal(formatDateRange('2025-01', '2025-06'), '2025-01 – 2025-06')
+})
 test('final preview and TXT/TeX use accepted wording and exclusions, without changing the vault',()=>{
   const blank={organization:'',role:'',start:'',end:'',location:'',techStack:'',link:''}
   const form=normalizeResumeForm({candidateId:'cand_1',basic:{name:'演示用户'},projects:[{...blank,id:'proj_1',title:'AI项目',description:'旧原文'},{...blank,id:'proj_2',title:'排除项目',description:'不应导出'}]})

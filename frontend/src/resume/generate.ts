@@ -16,11 +16,7 @@ export function splitBullets(text: string): string[] {
 }
 
 export function formatDateRange(start: string, end: string): string {
-  const a = start.trim()
-  const b = end.trim() || '至今'
-  if (!a && !b) return ''
-  if (!a) return b
-  return `${a} – ${b}`
+  return [start.trim(), end.trim()].filter(Boolean).join(' – ')
 }
 
 export function contactLine(form: EditableResumeForm): string[] {

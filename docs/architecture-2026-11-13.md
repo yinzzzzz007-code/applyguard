@@ -1,5 +1,19 @@
 # ApplyGuard 当前实现与代码位置（2026-11-13）
 
+### 12.1 验收修复与入口
+
+本轮以 `11.27` 的 `7d42813` 为基线，新建 `12.1`。完整记录见 [12.1 验收](testing-report-2026-12-01-final.md)。历史日期的实测不能替代本轮验收。
+
+| 操作与预期证据 | 共享实现 | 回归入口 |
+| --- | --- | --- |
+| 经历不填日期，预览及 TXT/TeX 不补“至今” | `frontend/src/resume/generate.ts` | `frontend/scripts/final-resume.test.mjs` |
+| 核验失败后进入最终确认，轨迹显示失败且不允许严格确认 | `backend/services/grounded_workflow.py` | `tests.test_grounding.GroundingHTTPTests.test_failed_grounding_does_not_report_completed_trace` |
+| 嵌套错误字段也脱敏，协议 ID 保持稳定 | `backend/services/outbound_privacy.py` | `tests.test_outbound_privacy` |
+| 后续识别到新实体，已发送的原片段仍可按原版本回传；篡改则拒绝 | `backend/services/agent_bridge.py` | `tests.test_outbound_privacy` |
+| 脱敏期间撤销授权，经历建议不再调用模型 | `backend/services/agent_bridge.py` | `tests.test_outbound_privacy` |
+
+无密钥页面验收入口：`python scripts/serve_acceptance_offline.py --data-dir output/acceptance-data --port 8121`。先构建前端；使用虚构材料。此脚本限制当前 Python 进程的 socket，不是操作系统沙箱，也不用于真实 Harness 子进程隔离。
+
 ### 陈述核验的操作与故障定位（2026-11-24）
 
 在 `/claims` 点击“编辑陈述”，可在该条直接保存修改或取消。存在多条未保存的编辑时，点“查看原因与补全引导”，云朵先定位距离当前按钮最近的一组保存操作。处理完后移向下一条。补材料和重新核验各自保留发送前确认。

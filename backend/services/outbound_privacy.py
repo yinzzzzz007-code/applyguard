@@ -81,7 +81,7 @@ class PrivacySession:
         if isinstance(value, dict):
             result={}
             for key,item in value.items():
-                if key in _PROTOCOL_FIELDS:
+                if key in _PROTOCOL_FIELDS and isinstance(item, str):
                     if isinstance(item,str) and _PATTERN.search(item):
                         raise ValueError('标识字段包含联系方式或证件号，请先修改后再发送。')
                     result[key]=item

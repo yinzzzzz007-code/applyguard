@@ -38,6 +38,54 @@ class OutboundPrivacyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'标识字段'):
             PrivacySession().protect({'id':'a@example.com','quote':'test'})
 
+    def test_nested_protocol_fields_do_not_bypass_privacy(self):
+        session = PrivacySession()
+        session.add_terms(['张三'])
+        original = {'error': {'message': '张三的邮箱 a@example.com'},
+                    'state': [{'text': '电话 13800138000'}], 'version': 1}
+        protected = session.protect(original)
+        for value in ('张三', 'a@example.com', '13800138000'):
+            self.assertNotIn(value, json.dumps(protected, ensure_ascii=False))
+        self.assertEqual(session.restore(protected), original)
+
+    def test_submitted_quote_matches_disclosed_snapshot_after_entity_discovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, 'report.txt').write_text('Atlas 张三参与测试。', encoding='utf8')
+            c = agent_bridge.create({'mode': 'local', 'roots': [directory], 'repos': [],
+                'purpose': 'contribution', 'disclosure': 'cloud_allowed', 'task': '查找 Atlas 项目'})
+            self.addCleanup(agent_bridge.GRANTS.pop, c['id'], None)
+            def call(action, **arguments):
+                return agent_bridge.agent_call({'id': c['id'], 'action': action,
+                    'arguments': arguments}, c['token'])
+            with patch('backend.services.privacy_ner.status', return_value={'state': 'disabled'}):
+                privacy = agent_bridge.GRANTS[c['id']]['privacy'] = PrivacySession()
+            card = call('search', query='Atlas')['cards'][0]
+            privacy.detected_terms.add('张三')
+            privacy._rebuild_pattern()
+            result = call('submit', card_id=card['id'], quote=card['quote'], version=card['source']['version'])
+            self.assertEqual(result['state'], 'NEEDS_REVIEW')
+            with self.assertRaisesRegex(ValueError, '不匹配'):
+                call('submit', card_id=card['id'], quote=card['quote'] + '主导', version=card['source']['version'])
+
+    def test_revocation_during_suggestion_privacy_check_prevents_model_call(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, 'report.txt').write_text('Atlas 项目测试。', encoding='utf8')
+            c = agent_bridge.create({'mode': 'local', 'roots': [directory], 'repos': [],
+                'purpose': 'contribution', 'disclosure': 'cloud_allowed', 'task': '查找 Atlas 项目'})
+            self.addCleanup(agent_bridge.GRANTS.pop, c['id'], None)
+            card = agent_bridge.agent_call({'id': c['id'], 'action': 'search',
+                'arguments': {'query': 'Atlas'}}, c['token'])['cards'][0]
+            g = agent_bridge.GRANTS[c['id']]
+            def revoke(value):
+                g['revoked'] = True
+                return value
+            with patch.object(g['privacy'], 'protect', side_effect=revoke), \
+                 patch('backend.services.model_client.HttpModelClient') as client:
+                with self.assertRaisesRegex(ValueError, '失效'):
+                    agent_bridge.ui_call({**c, 'action': 'suggest_experience',
+                        'card_id': card['id'], 'job': '测试岗位'})
+                client.return_value.complete_json.assert_not_called()
+
     def test_sag_blocks_recognised_identifiers_before_cloud(self):
         with self.assertRaises(GroundingUnavailable):
             check_cloud_sensitive_inputs([{'text': '负责项目'}], [{'text': '联系 13800138000'}], 'candidate')

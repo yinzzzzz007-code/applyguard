@@ -529,7 +529,8 @@ def apply_grounding(vault_path, request, response, *, polish=False):
         for item in items for source in item.get('evidence_sources',[])]
     for step in out.get('step_trace',[]):
         if step['step'] == 'Human Confirmation':step['status'] = 'PENDING' if strict_ready and not blocked else 'BLOCKED'
-        if step['step'] == 'Claim Validator':step['mode'] = mode.upper()
+        if step['step'] == 'Claim Validator':
+            step.update(mode=mode.upper(), status='FAILED' if report['error'] else 'COMPLETED')
     return out
 
 

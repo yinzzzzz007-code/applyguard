@@ -236,6 +236,20 @@ class GroundingHTTPTests(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertEqual(result['claim_verification'][0]['state'],'NEEDS_REVIEW')
         self.assertNotIn('CONFIRM',result['human_confirmation']['allowed_actions'])
+
+    def test_failed_grounding_does_not_report_completed_trace(self):
+        class UnavailableModel:
+            def complete_structured(self, prompt, data, schema):
+                raise ModelFailure('missing model key', code='MODEL_KEY_MISSING')
+
+        self.service.model = UnavailableModel()
+        with patch('backend.services.structured_verifier.sleep'):
+            status, result = self.post('workflow/reverify')
+        self.assertEqual(status, 200)
+        self.assertTrue(result['grounding']['error'])
+        step = next(s for s in result['step_trace'] if s['step'] == 'Claim Validator')
+        self.assertEqual(step['status'], 'FAILED')
+        self.assertNotIn('CONFIRM', result['human_confirmation']['allowed_actions'])
     def test_export_requires_human_and_fresh_atomic_check(self):
         self.assertEqual(self.post('resume/export')[0],422)
         self.request.update(human_confirmed=True,grounding_mode='sag',export_text='forged')
