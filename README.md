@@ -6,7 +6,7 @@ ApplyGuard 是一个在本机运行的中文求职工作台。给它一份简历
 
 **12.1 源码存档：** 本分支在 `11.27` 的本地隐私识别、并行 Harness 和冲突提示基础上修复了五项验收问题。已完成离线回归及部分真实页面操作；真实云模型、浏览器文件上传和下载尚未完成本轮验收，不将此存档标为“所有流程零缺陷”。具体步骤、结果和复现命令见 [12.1 验收记录](docs/testing-report-2026-12-01-final.md)。下方 11 月发行页是原桌面发行版。
 
-**下载 12.1 Windows EXE：** 前往 [ApplyGuard 12.1 桌面版发行页](https://github.com/yinzzzzz007-code/applyguard/releases/tag/v2026.12.1)，下载 `ApplyGuard.exe` 后双击运行。该发行版包含本机后端和前端；模型润色、云端核验、面经生成及 Harness 检索仍需另行配置服务。旧版桌面程序见 [11 月发行页](https://github.com/yinzzzzz007-code/applyguard/releases/tag/v2026.11.26-harness-secondary)。
+**下载 12.1 Windows 完整包：** 从 [ApplyGuard 12.1 桌面版发行页](https://github.com/yinzzzzz007-code/applyguard/releases/tag/v2026.12.1)下载 `ApplyGuard-12.1-Windows.zip`。解压后，根目录包含 `ApplyGuard.exe` 和本 README；双击 EXE 即可启动。源码方式运行见下方步骤。模型润色、云端核验、面经生成及 Harness 检索仍需另行配置服务。
 
 ## README 与运行步骤（12.1）
 
