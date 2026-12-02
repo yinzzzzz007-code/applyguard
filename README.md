@@ -6,7 +6,19 @@ ApplyGuard 是一个在本机运行的中文求职工作台。给它一份简历
 
 **12.1 源码存档：** 本分支在 `11.27` 的本地隐私识别、并行 Harness 和冲突提示基础上修复了五项验收问题。已完成离线回归及部分真实页面操作；真实云模型、浏览器文件上传和下载尚未完成本轮验收，不将此存档标为“所有流程零缺陷”。具体步骤、结果和复现命令见 [12.1 验收记录](docs/testing-report-2026-12-01-final.md)。下方 11 月发行页是原桌面发行版。
 
-从 [Windows 桌面版发行页](https://github.com/yinzzzzz007-code/applyguard/releases/tag/v2026.11.26-harness-secondary)下载 `ApplyGuard.exe` 并双击启动。程序内含本地后端和 OCR；用户数据保存在程序旁的 `ApplyGuard-data` 文件夹。运行缓存自动选择可写的本机 NTFS，优先使用非系统盘，支持 EXE 放在 exFAT 移动盘。云端模型需在“模型设置”中自行填写服务地址和密钥；DeepSeek Harness 属于独立应用，使用它查找材料前需按页面引导安装并授权。[真实 EXE 验收与已知等待时间](docs/testing-report-2026-11-26-desktop.md)。
+**12.1 分支没有附带 EXE 文件。** 本地构建产物曾生成在 `output/codex-build-final-1201/dist/ApplyGuard.exe`，但 `output/` 被 Git 忽略，所以这个路径只存在于构建该版本的电脑，克隆仓库后不会有该文件。GitHub 上现有的 [Windows 桌面版发行页](https://github.com/yinzzzzz007-code/applyguard/releases/tag/v2026.11.26-harness-secondary)提供旧版 `ApplyGuard.exe`，它不是 12.1 构建。运行 12.1 请按下方源码步骤启动；若课程提交必须包含 12.1 桌面程序，需要另行从本分支构建并发布 EXE。
+
+## README 与运行步骤（12.1）
+
+在 Windows 上安装 **Python 3.12、Node.js 24 和 Git**，然后用 PowerShell 克隆指定分支并启动：
+
+```powershell
+git clone --branch 12.1 --single-branch https://github.com/yinzzzzz007-code/applyguard.git
+cd applyguard
+.\start-demo.bat
+```
+
+首次启动会在项目目录建立 `.venv`、安装 Python/SAG 与前端依赖，并打开浏览器。OCR 依赖可选；若自动安装失败，普通离线演示仍可运行，扫描图片 OCR 暂不可用。无需 API Key 即可查看课堂示例和使用本地规则；模型润色、云端核验、面经生成及 Harness 检索需要另外配置模型或 Harness。停止服务运行 `.\stop-demo.bat`。默认工作台地址为 `http://127.0.0.1:5173/`，本地后端为 `http://127.0.0.1:8000/health`。端口冲突时脚本会提示先关闭占用进程，不会自动终止已有服务。
 
 现场演示可以从首页“载入完整示例”，然后在“简历审查”或“陈述核验”展开“历史版本”，选择标明“课堂模拟”的记录并点击“回放当时页面”，无需等待云端模型。真实润色和核验也会记录历史。回放后的历史结论仅供参考，修改后仍需重新核验。具体说明见[桌面版使用与验证](桌面版使用与验证.md)。
 
@@ -21,7 +33,7 @@ ApplyGuard 是一个在本机运行的中文求职工作台。给它一份简历
 项目使用 Python 后端和 React 前端。以下命令以 Windows PowerShell 为例，项目开发环境使用 Python 3.12 和 Node.js 24。请先确认 `python --version`、`node --version` 和 `npm --version` 都能运行。
 
 ```powershell
-git clone https://github.com/yinzzzzz007-code/applyguard.git
+git clone --branch 12.1 --single-branch https://github.com/yinzzzzz007-code/applyguard.git
 cd applyguard
 .\start-demo.bat
 ```
